@@ -402,9 +402,15 @@
                 <div class="grid grid-cols-2 gap-3">
                     <div onclick="switchTab('repCashAccount')"
                         class="bg-white p-4 rounded-xl shadow-sm border border-gray-100 active:scale-95 transition cursor-pointer">
-                        <span data-i18n="kpiCashBank" class="text-[11px] text-gray-500 font-semibold block">💰
-                            សាច់ប្រាក់ & ធនាគារ</span>
-                        <div id="mDashCashBank" class="text-lg font-extrabold text-blue-900 mt-1">$0.00</div>
+                        <span data-i18n="kpiCash" class="text-[11px] text-gray-500 font-semibold block">💵
+                            សាច់ប្រាក់នៅដៃ</span>
+                        <div id="mDashCash" class="text-lg font-extrabold text-blue-900 mt-1">$0.00</div>
+                    </div>
+                    <div onclick="switchTab('repBankAccount')"
+                        class="bg-white p-4 rounded-xl shadow-sm border border-gray-100 active:scale-95 transition cursor-pointer">
+                        <span data-i18n="kpiBank" class="text-[11px] text-gray-500 font-semibold block">🏦
+                            សាច់ប្រាក់នៅធនាគារ</span>
+                        <div id="mDashBank" class="text-lg font-extrabold text-blue-900 mt-1">$0.00</div>
                     </div>
                     <div onclick="switchTab('repRevenueReport')"
                         class="bg-white p-4 rounded-xl shadow-sm border border-gray-100 active:scale-95 transition cursor-pointer">
@@ -418,16 +424,11 @@
                             ចំណាយសរុប</span>
                         <div id="mDashExpense" class="text-lg font-extrabold text-red-600 mt-1">$0.00</div>
                     </div>
-                    <div onclick="switchTab('repTrialBalance')"
+                    <div onclick="switchTab('repIncomeStatement')"
                         class="bg-white p-4 rounded-xl shadow-sm border border-gray-100 active:scale-95 transition cursor-pointer">
-                        <span data-i18n="kpiNet" class="text-[11px] text-gray-500 font-semibold block">📊
-                            សមតុល្យសុទ្ធ</span>
-                        <div id="mDashNet" class="text-lg font-extrabold text-indigo-700 mt-1">$0.00</div>
-                    </div>
-                    <div class="bg-white p-4 rounded-xl shadow-sm border border-gray-100">
-                        <span data-i18n="kpiReceivable" class="text-[11px] text-gray-500 font-semibold block">🤝
-                            ជំនួយត្រូវទទួល</span>
-                        <div id="mDashReceivable" class="text-lg font-extrabold text-amber-700 mt-1">$0.00</div>
+                        <span data-i18n="kpiProfit" class="text-[11px] text-gray-500 font-semibold block">💹
+                            ប្រាក់ចំណេញ</span>
+                        <div id="mDashProfit" class="text-lg font-extrabold text-amber-700 mt-1">$0.00</div>
                     </div>
                     <div class="bg-white p-4 rounded-xl shadow-sm border border-gray-100">
                         <span data-i18n="kpiTxCount" class="text-[11px] text-gray-500 font-semibold block">📄
@@ -2295,11 +2296,11 @@
                 backToDashboard: '← ត្រឡប់ទៅ Dashboard',
                 mobileAdminBadge: '👁️ Admin Mobile View',
                 mobileAdminSubtitle: 'ផ្ទាំងត្រួតពិនិត្យទិន្នន័យហិរញ្ញវត្ថុ (សម្រាប់តែមើលប៉ុណ្ណោះ)',
-                kpiCashBank: '💰 សាច់ប្រាក់ & ធនាគារ',
+                kpiCash: '💵 សាច់ប្រាក់នៅដៃ',
+                kpiBank: '🏦 សាច់ប្រាក់នៅធនាគារ',
                 kpiIncome: '📥 ចំណូលជំនួយសរុប',
                 kpiExpense: '📤 ចំណាយសរុប',
-                kpiNet: '📊 សមតុល្យសុទ្ធ',
-                kpiReceivable: '🤝 ជំនួយត្រូវទទួល',
+                kpiProfit: '💹 ប្រាក់ចំណេញ',
                 kpiTxCount: '📄 ប្រតិបត្តិការសរុប',
                 mobileKeyReportsTitle: '📑 របាយការណ៍សំខាន់ៗ (Reports)',
                 mRepTrialBalance: '⚖️ តារាងតុល្យភាព (Trial Balance)',
@@ -2552,11 +2553,11 @@
                 backToDashboard: '← Back to Dashboard',
                 mobileAdminBadge: '👁️ Admin Mobile View',
                 mobileAdminSubtitle: 'Financial Overview Dashboard (View Only)',
-                kpiCashBank: '💰 Cash & Bank',
+                kpiCash: '💵 Cash on Hand',
+                kpiBank: '🏦 Cash in Bank',
                 kpiIncome: '📥 Total Grants & Income',
                 kpiExpense: '📤 Total Expenses',
-                kpiNet: '📊 Net Balance',
-                kpiReceivable: '🤝 Grants Receivable',
+                kpiProfit: '💹 Net Profit',
                 kpiTxCount: '📄 Total Transactions',
                 mobileKeyReportsTitle: '📑 Key Financial Reports',
                 mRepTrialBalance: '⚖️ Trial Balance',
@@ -3872,18 +3873,17 @@
             // Populate Mobile Admin Read-Only Dashboard
             const cashAcc = coaData.find(c => c.code === '1010');
             const bankAcc = coaData.find(c => c.code === '1020');
-            const arAcc = coaData.find(c => c.code === '1200');
-            const cashBankBal = (cashAcc ? cashAcc.debit - cashAcc.credit : 0) + (bankAcc ? bankAcc.debit - bankAcc.credit : 0);
-            const arBal = arAcc ? arAcc.debit - arAcc.credit : 0;
+            const cashBal = cashAcc ? cashAcc.debit - cashAcc.credit : 0;
+            const bankBal = bankAcc ? bankAcc.debit - bankAcc.credit : 0;
 
             const setText = (id, val) => { const el = document.getElementById(id); if (el) el.innerText = val; };
             setText('mobileOrgName', companyInfo.name || 'LOVE CAMBODIA (NGO)');
             setText('mobileCurrentDate', new Date().toLocaleDateString(currentLang === 'km' ? 'km-KH' : 'en-US'));
-            setText('mDashCashBank', formatMoney(cashBankBal));
+            setText('mDashCash', formatMoney(cashBal));
+            setText('mDashBank', formatMoney(bankBal));
             setText('mDashIncome', formatMoney(totalIncome));
             setText('mDashExpense', formatMoney(totalExpense));
-            setText('mDashNet', formatMoney(netIncome));
-            setText('mDashReceivable', formatMoney(arBal));
+            setText('mDashProfit', formatMoney(netIncome));
             setText('mDashTxCount', transactions.length + (currentLang === 'en' ? ' Docs' : ' ឯកសារ'));
 
             const recentContainer = document.getElementById('mDashRecentTx');

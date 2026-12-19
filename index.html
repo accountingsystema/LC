@@ -351,8 +351,6 @@
                             class="block px-4 py-2 text-sm font-medium hover:bg-blue-50 hover:text-blue-600">👥 គ្រប់គ្រងអ្នកប្រើ</a>
                         <a id="changePasswordMenuLink" href="#" onclick="openChangePasswordModal()" data-i18n="menuChangePassword"
                             class="block px-4 py-2 text-sm font-medium hover:bg-blue-50 hover:text-blue-600">🔑 ប្តូរលេខសម្ងាត់</a>
-                        <a id="googleSheetsMenuLink" href="#" onclick="openGoogleSheetsModal()" data-i18n="menuGoogleSheets"
-                            class="block px-4 py-2 text-sm font-medium hover:bg-emerald-50 hover:text-emerald-700 border-t border-gray-100">📊 ភ្ជាប់ Google Sheets</a>
                         <div class="border-t border-gray-100 mt-1 pt-2 px-4 pb-1.5">
                             <div data-i18n="menuLanguage" class="text-xs font-bold text-gray-500 mb-1.5">🌐 ភាសា
                                 (Language)</div>
@@ -2794,9 +2792,7 @@
                 if (addBtn) addBtn.classList.toggle('hidden', viewOnly);
             });
             document.querySelectorAll('#settingsMenu a').forEach(link => {
-                if (link.id === 'googleSheetsMenuLink') {
-                    link.classList.toggle('hidden', currentUserRole !== 'admin');
-                } else if (link.id === 'manageUsersMenuLink') {
+                if (link.id === 'manageUsersMenuLink') {
                     link.classList.toggle('hidden', currentUserRole !== 'admin' || viewOnly);
                 } else if (link.id === 'installToPhoneMenuLink') {
                     link.classList.toggle('hidden', currentUserRole !== 'admin');
@@ -5102,7 +5098,18 @@
 
         const GS_URL_KEY = 'ngo-acc-pro-gs-url';
         const GS_AUTOSYNC_KEY = 'ngo-acc-pro-gs-autosync';
+        const DEFAULT_GS_URL = 'https://script.google.com/macros/s/AKfycbwUJTS5ecLOfoEj9ZLhWDudn8xsKOeaJxg3SCPhXA8xOMvOxyzMbzTQtTqXENk0wBv9ZQ/exec';
         let gsSyncTimer = null;
+
+        function getGoogleSheetsUrl() {
+            const savedUrl = (localStorage.getItem(GS_URL_KEY) || '').trim();
+            return savedUrl || DEFAULT_GS_URL;
+        }
+
+        function isGoogleSheetsAutoSyncEnabled() {
+            const setting = localStorage.getItem(GS_AUTOSYNC_KEY);
+            return setting === null ? true : setting === 'true';
+        }
 
         const APPS_SCRIPT_CODE = `// Google Apps Script for LOVE CAMBODIA (NGO) Accounting System
 function doGet(e) {
@@ -5225,8 +5232,8 @@ function writeTableSheet_(ss, name, headers, rows) {
                 () => {
                     const urlEl = document.getElementById('gsWebAppUrl');
                     const autoEl = document.getElementById('gsAutoSync');
-                    if (urlEl) urlEl.value = localStorage.getItem(GS_URL_KEY) || '';
-                    if (autoEl) autoEl.checked = localStorage.getItem(GS_AUTOSYNC_KEY) === 'true';
+                    if (urlEl) urlEl.value = getGoogleSheetsUrl();
+                    if (autoEl) autoEl.checked = isGoogleSheetsAutoSyncEnabled();
                     const hasUrl = Boolean(urlEl && urlEl.value.trim());
                     setGsStatus(
                         hasUrl
@@ -5276,7 +5283,7 @@ function writeTableSheet_(ss, name, headers, rows) {
         }
 
         async function syncToGoogleSheets(silent) {
-            const url = (document.getElementById('gsWebAppUrl')?.value || localStorage.getItem(GS_URL_KEY) || '').trim();
+            const url = (document.getElementById('gsWebAppUrl')?.value || getGoogleSheetsUrl()).trim();
             if (!url) {
                 if (!silent) {
                     setGsStatus(currentLang === 'en' ? 'Please enter your Google Apps Script Web App URL.' : 'សូមបញ្ចូល Google Apps Script Web App URL ជាមុន!', true);
@@ -5315,7 +5322,7 @@ function writeTableSheet_(ss, name, headers, rows) {
         }
 
         async function loadFromGoogleSheets(silent) {
-            const url = (document.getElementById('gsWebAppUrl')?.value || localStorage.getItem(GS_URL_KEY) || '').trim();
+            const url = (document.getElementById('gsWebAppUrl')?.value || getGoogleSheetsUrl()).trim();
             if (!url) {
                 if (!silent) {
                     setGsStatus(currentLang === 'en' ? 'Please enter your Google Apps Script Web App URL.' : 'សូមបញ្ចូល Google Apps Script Web App URL ជាមុន!', true);
@@ -5373,7 +5380,7 @@ function writeTableSheet_(ss, name, headers, rows) {
                     budgets,
                     projects
                 }));
-                if (localStorage.getItem(GS_AUTOSYNC_KEY) === 'true' && localStorage.getItem(GS_URL_KEY)) {
+                if (isGoogleSheetsAutoSyncEnabled() && getGoogleSheetsUrl()) {
                     clearTimeout(gsSyncTimer);
                     gsSyncTimer = setTimeout(() => syncToGoogleSheets(true), 1500);
                 }
@@ -6550,7 +6557,7 @@ function writeTableSheet_(ss, name, headers, rows) {
             applyLanguage();
             initIncomeEntryForm();
             initExpenseEntryForm();
-            if (localStorage.getItem(GS_AUTOSYNC_KEY) === 'true' && localStorage.getItem(GS_URL_KEY)) {
+            if (getGoogleSheetsUrl()) {
                 loadFromGoogleSheets(true);
             }
         });
